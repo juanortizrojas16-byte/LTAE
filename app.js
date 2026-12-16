@@ -25,9 +25,28 @@ function safePath(path,folder){return typeof path==='string'&&path.startsWith(fo
 const manuals=document.getElementById('manual-list');
 const manualItems=(data.manuales||[]).filter(x=>safePath(x.archivo,'manuales')&&/\.pdf$/i.test(x.archivo));
 if(!manualItems.length){['NAO','Pepper','Meta Quest 3','Bambu Lab X1-Carbon','Cortadora láser VANK'].forEach(n=>placeholder(manuals,n,'Espacio reservado para manuales PDF y guías de operación.'));}
-else manualItems.forEach(x=>{const c=element('article',null,'card');c.append(element('span',x.equipo,'eyebrow'),element('h3',x.titulo));const a=element('a','Abrir PDF','btn secondary');a.href=x.archivo;a.target='_blank';a.rel='noopener';c.append(a);manuals.append(c);});
+else manualItems.forEach(x=>{
+  const c=element('article',null,'card manual-card');
+  c.append(element('span',x.equipo,'eyebrow'),element('h3',x.titulo));
+  if(x.paginas)c.append(element('p','Documento PDF · '+x.paginas+' páginas','manual-meta'));
+  const actions=element('div',null,'manual-actions');
+  const a=element('a','Abrir PDF','btn primary');a.href=x.archivo;a.target='_blank';a.rel='noopener';
+  const d=element('a','Descargar','btn secondary');d.href=x.archivo;d.download='';
+  actions.append(a,d);c.append(actions);manuals.append(c);
+});
 const experiences=document.getElementById('experience-list');
 const items=data.experiencias||[];
-if(!items.length){[['Investigaciones','Proyectos de investigación e innovación educativa.'],['Visitas académicas','Encuentros con estudiantes, docentes y otras instituciones.'],['Talleres y cursos','Actividades prácticas de apropiación tecnológica.'],['Acompañamientos de clase','Integración de tecnologías en actividades curriculares.'],['Asesorías y prototipos','Diseño y fabricación de recursos educativos.'],['Capacitaciones','Formación y acompañamiento a la comunidad universitaria.']].forEach(x=>placeholder(experiences,...x));}
-else items.forEach(x=>{const c=element('article',null,'card');if(safePath(x.imagen,'experiencias')){const img=element('img',null,'experience-img');img.src=x.imagen;img.alt=x.alt||x.titulo||'Experiencia del laboratorio';img.loading='lazy';c.append(img);}c.append(element('span',x.categoria,'eyebrow'),element('h3',x.titulo),element('p',x.descripcion));experiences.append(c);});
+const expFilter=document.getElementById('experience-filter');
+const categories=[...new Set(items.map(x=>x.categoria).filter(Boolean))];
+categories.forEach(category=>{const opt=element('option',category);opt.value=category;expFilter.append(opt);});
+if(!items.length){placeholder(experiences,'Experiencias','Las experiencias del laboratorio se publicarán aquí.');}
+else items.forEach(x=>{
+  const c=element('article',null,'card experience-card');c.dataset.category=x.categoria||'';
+  if(safePath(x.imagen,'experiencias')){
+    const a=element('a',null,'experience-photo');a.href=x.imagen;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ampliar imagen: '+x.titulo);
+    const img=element('img',null,'experience-img');img.src=x.imagen;img.alt=x.alt||x.titulo||'Experiencia del laboratorio';img.loading='lazy';a.append(img);c.append(a);
+  }
+  const info=element('div',null,'experience-info');info.append(element('span',x.categoria,'eyebrow'),element('h3',x.titulo),element('p',x.descripcion));c.append(info);experiences.append(c);
+});
+expFilter.addEventListener('change',()=>document.querySelectorAll('.experience-card').forEach(c=>{c.hidden=!!expFilter.value&&c.dataset.category!==expFilter.value;}));
 })();
