@@ -1,1 +1,1 @@
-# Laboratorio de Tecnologías Avanzadas en Educación 
+#  Laboratorio de Investigación Avanzada en Educación
